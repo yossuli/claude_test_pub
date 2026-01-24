@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -15,7 +15,7 @@ jsdoc_detailed                                     |    30.2s |   5    |     4,6
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed -d 1`
 
 ### jsdoc_inline (5セッション)
 
@@ -51,7 +51,7 @@ jsdoc_detailed                                     |    30.2s |   5    |     4,6
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline,jsdoc_simple,jsdoc_detailed`
 
 ### 典型パターン（全グループ共通）
 

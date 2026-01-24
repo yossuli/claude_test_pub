@@ -293,18 +293,16 @@ user-invocable: true
 \`\`\`
 <タイプ>(<スコープ>): <概要>
 <空行>
-
 - <詳細な説明1>
 - <詳細な説明2>
 - ...
-  <空行>
-  co-authored-by: <あなた(AIエージェント)のモデル名> <メールアドレスっぽい文字列>
-  \`\`\`
+<空行>
+co-authored-by: <あなた(AIエージェント)のモデル名> <メールアドレスっぽい文字列>
+\`\`\`
 
 # コミットを作成する
 
 作成したコミットメッセージを使用して、`git commit -m "<コミットメッセージ>"` コマンドでコミットを作成してください。
-
 - コミットメッセージないの改行は `\n` で表現しても反映されないことに注意してください。
 - 改行を用いてコミットメッセージを入力してください。
   - もしできない場合は`-m`を複数使用することで改行することができます
@@ -348,7 +346,6 @@ ef（展開形式 - ネストなし）
 ```
 
 **期待される結果**:
-
 - ef（展開形式）が最も効率的
 - ab（短縮名）が最も非効率（スキル検索コスト発生）
 
@@ -368,7 +365,6 @@ git-commit-flow（展開形式 - ネストなし）
 ```
 
 **期待される結果**:
-
 - git-commit-flow（展開形式）がgit-a（ネスト）より効率的
 
 ---
@@ -377,7 +373,7 @@ git-commit-flow（展開形式 - ネストなし）
 
 ### 基礎検証（キャッシュあり）
 
-**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills`
+**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills`
 
 ```
 GROUP / SESSION                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -388,41 +384,40 @@ expanded_in_skills (ef)                      |    18.1s |   20   |     3,444 |  
 
 #### セッション別ツール呼び出しパターン（show_skill_history.py出力）
 
-**情報ソース**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills`
+**情報ソース**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills`
 
 **nested_skill_incorrect (ab) - ネスト + 短縮名**:
 
-| #   | ツール呼び出しパターン                                      | Calls |
-| --- | ----------------------------------------------------------- | ----- |
-| 1   | Skill(a)→Skill(b)→Read→Read→Bash(cat)→Bash(date)→Write      | 7     |
-| 2   | Skill(a)→Read→Edit→Skill(b)→Read→Edit                       | 6     |
-| 3   | Skill(a)→Read→Bash(date)→Edit→Skill(b)→Bash(date)→Read→Edit | 8     |
-| 4   | Skill(a)→Read→Bash(date)→Edit→Skill(b)→Read→Bash(date)→Edit | 8     |
+| # | ツール呼び出しパターン | Calls |
+|---|------------------------|-------|
+| 1 | Skill(a)→Skill(b)→Read→Read→Bash(cat)→Bash(date)→Write | 7 |
+| 2 | Skill(a)→Read→Edit→Skill(b)→Read→Edit | 6 |
+| 3 | Skill(a)→Read→Bash(date)→Edit→Skill(b)→Bash(date)→Read→Edit | 8 |
+| 4 | Skill(a)→Read→Bash(date)→Edit→Skill(b)→Read→Bash(date)→Edit | 8 |
 
 → **Skillコールが必ず発生**、その後に各スキルの処理
 
 **nested_skill_correct (cd) - ネスト + フルネーム**:
 
-| #   | ツール呼び出しパターン                                      | Calls |
-| --- | ----------------------------------------------------------- | ----- |
-| 1   | Skill(c)→Read→Edit→Skill(d)→Read→Edit                       | 6     |
-| 2   | Skill(c)→Read→Bash(date)→Edit→Skill(d)→Read→Bash(date)→Edit | 8     |
-| 3   | Skill(c)→Skill(d)→Read→Bash(date)→Edit                      | 5     |
-| 4   | Skill(c)→Read→Bash(date)→Edit→Skill(d)→Bash(date)→Read→Edit | 8     |
+| # | ツール呼び出しパターン | Calls |
+|---|------------------------|-------|
+| 1 | Skill(c)→Read→Edit→Skill(d)→Read→Edit | 6 |
+| 2 | Skill(c)→Read→Bash(date)→Edit→Skill(d)→Read→Bash(date)→Edit | 8 |
+| 3 | Skill(c)→Skill(d)→Read→Bash(date)→Edit | 5 |
+| 4 | Skill(c)→Read→Bash(date)→Edit→Skill(d)→Bash(date)→Read→Edit | 8 |
 
 → **Skillコールが必ず発生**、短縮名より効率的
 
 **expanded_in_skills (ef) - 展開形式**:
 
-| #    | ツール呼び出しパターン | Calls |
-| ---- | ---------------------- | ----- |
-| 1    | Read→Edit              | 2     |
-| 2-20 | Read→(Bash)→Edit       | 2-4   |
+| # | ツール呼び出しパターン | Calls |
+|---|------------------------|-------|
+| 1 | Read→Edit | 2 |
+| 2-20 | Read→(Bash)→Edit | 2-4 |
 
 → **Skillコールなし**、直接作業のみ
 
 **要点**:
-
 - **ネスト vs 展開**: nested_incorrect(8,590) vs expanded(3,444) → ネストで**2.5倍**のトークン消費
 - **時間**: nested(32.7s) vs expanded(18.1s) → ネストで**1.8倍**の処理時間
 - **短縮名 vs フルネーム**: incorrect(8,590) vs correct(6,367) → フルネームが**26%効率的**
@@ -430,7 +425,7 @@ expanded_in_skills (ef)                      |    18.1s |   20   |     3,444 |  
 
 ### 基礎検証（キャッシュなし）
 
-**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A nested_skill_incorrect_no_cache,nested_skill_correct_no_cache,expanded_in_skills_no_cache`
+**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A nested_skill_incorrect_no_cache,nested_skill_correct_no_cache,expanded_in_skills_no_cache`
 
 ```
 GROUP / SESSION                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -440,7 +435,6 @@ expanded_in_skills_no_cache                  |    24.0s |   13   |    55,795 |  
 ```
 
 **要点**:
-
 - **ネスト vs 展開**: nested_incorrect(124,878) vs expanded(55,795) → ネストで**2.2倍**
 - キャッシュなしでもネストのオーバーヘッドは顕著
 
@@ -448,7 +442,7 @@ expanded_in_skills_no_cache                  |    24.0s |   13   |    55,795 |  
 
 ### Git検証（キャッシュあり）
 
-**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a,git_commit_flow`
+**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a,git_commit_flow`
 
 ```
 GROUP / SESSION                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -457,14 +451,13 @@ git_commit_flow (展開)                       |    37.8s |   5    |     7,411 |
 ```
 
 **要点**:
-
 - **IN(New)**: git_a(12,931) vs git_commit_flow(7,411) → ネストで**1.7倍**のトークン消費
 - **TIME**: git_a(45.9s) vs git_commit_flow(37.8s) → ネストで**1.2倍**の処理時間
 - **CACHE**: git_a(414,609) vs git_commit_flow(306,332) → ネストで1.4倍のキャッシュ使用
 
 ### Git検証（キャッシュなし）
 
-**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache`
+**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache`
 
 ```
 GROUP / SESSION                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -473,7 +466,6 @@ git_commit_flow_no_cache                     |    39.2s |   7    |   118,615 |  
 ```
 
 **要点**:
-
 - **IN(New)**: git_a(181,840) vs git_commit_flow(118,615) → ネストで**1.5倍**
 - キャッシュなしでもネストのオーバーヘッドは存在
 
@@ -481,7 +473,7 @@ git_commit_flow_no_cache                     |    39.2s |   7    |   118,615 |  
 
 ## ツール呼び出しパターンの違い（show_skill_history.py出力）
 
-**情報ソース**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills,git_a,git_commit_flow`
+**情報ソース**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A nested_skill_incorrect,nested_skill_correct,expanded_in_skills,git_a,git_commit_flow`
 
 ### nested_skill_incorrect（ネスト + 短縮名）
 
@@ -585,26 +577,26 @@ Total Calls: 7
 
 **情報ソース**: 上記の各検証結果から抽出したIN(New)トークン数
 
-| 比較                   | ネスト  | 展開    | オーバーヘッド |
-| ---------------------- | ------- | ------- | -------------- |
-| 基礎（キャッシュあり） | 8,590   | 3,444   | **2.5倍**      |
-| 基礎（キャッシュなし） | 124,878 | 55,795  | **2.2倍**      |
-| Git（キャッシュあり）  | 12,931  | 7,411   | **1.7倍**      |
-| Git（キャッシュなし）  | 181,840 | 118,615 | **1.5倍**      |
+| 比較 | ネスト | 展開 | オーバーヘッド |
+|------|--------|------|----------------|
+| 基礎（キャッシュあり） | 8,590 | 3,444 | **2.5倍** |
+| 基礎（キャッシュなし） | 124,878 | 55,795 | **2.2倍** |
+| Git（キャッシュあり） | 12,931 | 7,411 | **1.7倍** |
+| Git（キャッシュなし） | 181,840 | 118,615 | **1.5倍** |
 
 ---
 
 ## 外れ値の分析と除外判断
 
-**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -d 1` および `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A <グループ名>`
+**情報ソース**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -d 1` および `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A <グループ名>`
 
 ### 特定した外れ値
 
-| グループ                        | セッションID                         | 問題                  | 判断     |
-| ------------------------------- | ------------------------------------ | --------------------- | -------- |
+| グループ | セッションID | 問題 | 判断 |
+|----------|--------------|------|------|
 | nested_skill_incorrect_no_cache | 4872c8f5-d2bc-40cf-915d-1162c9ed8579 | OUT=666（異常に高い） | 除外推奨 |
-| nested_skill_incorrect_no_cache | e4b94e4c-c7dd-4216-a87f-2c9a1b1092cd | OUT=370               | 除外検討 |
-| nested_skill_correct_no_cache   | 69d4eeaf-ae00-4a02-baf0-d52bf9742116 | OUT=535               | 除外推奨 |
+| nested_skill_incorrect_no_cache | e4b94e4c-c7dd-4216-a87f-2c9a1b1092cd | OUT=370 | 除外検討 |
+| nested_skill_correct_no_cache | 69d4eeaf-ae00-4a02-baf0-d52bf9742116 | OUT=535 | 除外推奨 |
 
 ### 除外すべきでないケース
 
@@ -659,9 +651,9 @@ Total Calls: 7
 
 ### 推奨事項
 
-| 状況                             | 推奨アプローチ                              |
-| -------------------------------- | ------------------------------------------- |
+| 状況 | 推奨アプローチ |
+|------|----------------|
 | 複数のステップを含むワークフロー | 展開形式（`===section`）で1つのスキルに統合 |
-| スキルの再利用が必要             | ネストは最小限に、可能な限り展開            |
-| スキル名の指定                   | 常にフルネームを使用                        |
-| 新規スキル設計                   | ネストより展開を優先                        |
+| スキルの再利用が必要 | ネストは最小限に、可能な限り展開 |
+| スキル名の指定 | 常にフルネームを使用 |
+| 新規スキル設計 | ネストより展開を優先 |

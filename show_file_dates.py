@@ -13,7 +13,7 @@ from pathlib import Path
 LOG_TARGET = os.environ.get("LOG_TARGET")
 if not LOG_TARGET:
     # デフォルトはbenchmark_common.pyと同じパス
-    LOG_TARGET = os.path.expanduser("~/.claude/projects/<実際のディレクトリのパス>/")
+    LOG_TARGET = os.path.expanduser("~/.claude/projects/<project>/")
 else:
     LOG_TARGET = os.path.expanduser(LOG_TARGET)
 
@@ -42,6 +42,13 @@ def main():
 
     with open(CONFIG_FILE, "r", encoding="utf-8") as f:
         config = json.load(f)
+
+    # failedセッションを収集
+    failed_sessions = set()
+    if "failed" in config and isinstance(config["failed"], dict):
+        for group_name, session_ids in config["failed"].items():
+            if isinstance(session_ids, list):
+                failed_sessions.update(session_ids)
 
     print(f"JSONLディレクトリ: {LOG_TARGET}")
     print("=" * 80)
@@ -85,7 +92,12 @@ def main():
         print("-" * 80)
 
         for group_name, hash_val, creation_time in found_files:
-            print(f"{group_name:<25} {hash_val:<40} {creation_time:<20}")
+            hash_display = (
+                f"\033[91m{hash_val}\033[0m"
+                if hash_val in failed_sessions
+                else hash_val
+            )
+            print(f"{group_name:<25} {hash_display:<40} {creation_time:<20}")
 
     if missing_files:
         print("\n" + "=" * 80)
@@ -95,7 +107,12 @@ def main():
         print("-" * 80)
 
         for group_name, hash_val in missing_files:
-            print(f"{group_name:<25} {hash_val:<40}")
+            hash_display = (
+                f"\033[91m{hash_val}\033[0m"
+                if hash_val in failed_sessions
+                else hash_val
+            )
+            print(f"{group_name:<25} {hash_display:<40}")
 
 
 if __name__ == "__main__":

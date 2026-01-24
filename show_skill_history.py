@@ -11,13 +11,21 @@ from datetime import datetime
 def load_config(config_path):
     """設定ファイルを読み込む"""
     if not os.path.exists(config_path):
-        return {}
+        return {}, set()
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             config = json.load(f)
-        return config
+
+        # failedセッションを収集
+        failed_sessions = set()
+        if "failed" in config and isinstance(config["failed"], dict):
+            for group_name, session_ids in config["failed"].items():
+                if isinstance(session_ids, list):
+                    failed_sessions.update(session_ids)
+
+        return config, failed_sessions
     except:
-        return {}
+        return {}, set()
 
 
 def parse_iso_time(ts_str):
@@ -136,7 +144,7 @@ def extract_all_tool_calls(
         sys.exit(1)
 
     # Config読み込み
-    config = load_config(config_path)
+    config, failed_sessions = load_config(config_path)
     ignored_sids = set()
     for group_name, sids in config.items():
         if group_name in ignore_groups:
@@ -321,7 +329,13 @@ def extract_all_tool_calls(
         for sid in valid_sids:
             calls = tool_history[sid]
 
-            print(f"\n  GROUP: {group_name} | Session: {sid}")
+            # failedセッションは赤く表示
+            if sid in failed_sessions:
+                sid_display = f"\033[91m{sid}\033[0m"
+            else:
+                sid_display = sid
+
+            print(f"\n  GROUP: {group_name} | Session: {sid_display}")
             print(f"  {'-' * 116}")
             print(f"  {header}")
             print(f"  {'-' * 116}")

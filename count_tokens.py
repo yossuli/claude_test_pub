@@ -27,14 +27,23 @@ def load_config(config_path, ignore_groups, apply_groups):
             config = json.load(f)
 
         session_to_group = {}
+        failed_sessions = set()
+
+        # failedセッションを収集
+        if "failed" in config and isinstance(config["failed"], dict):
+            for group_name, session_ids in config["failed"].items():
+                if isinstance(session_ids, list):
+                    failed_sessions.update(session_ids)
+
         for group_name, session_ids in config.items():
-            if group_name == "ignore" or group_name in ignore_groups:
+            if group_name == "ignore" or group_name == "failed" or group_name in ignore_groups:
                 continue
             if apply_groups and group_name not in apply_groups:
                 continue
-            for sid in session_ids:
-                session_to_group[sid] = group_name
-        return config, session_to_group
+            if isinstance(session_ids, list):
+                for sid in session_ids:
+                    session_to_group[sid] = group_name
+        return config, session_to_group, failed_sessions
     except Exception as e:
         print(f"エラー: 設定ファイル読み込み失敗: {e}")
         sys.exit(1)
@@ -180,6 +189,7 @@ def analyze_directory(
     outlier_percent,
     outlier_direction,
     clamp_negative_duration,
+    show_failed,
     config_path=None,
 ):
     target_dir = os.path.expanduser(target_dir)
@@ -194,7 +204,7 @@ def analyze_directory(
         sys.exit(1)
 
     # config読み込み
-    config, session_to_group = load_config(
+    config, session_to_group, failed_sessions = load_config(
         config_path, ignore_groups, apply_groups
     )
 
@@ -330,15 +340,22 @@ def analyze_directory(
     print("-" * len(header))
 
     # グループのリストを作成（最後のグループを判定するため）
+    # failed, related, ignoreなどのメタデータキーを除外
     groups_to_display = [
         (group_name, session_ids)
         for group_name, session_ids in config.items()
-        if group_name not in ignore_groups
+        if group_name not in ["failed", "related", "ignore"]
+        and group_name not in ignore_groups
         and (not apply_groups or group_name in apply_groups)
+        and isinstance(session_ids, list)
     ]
 
     for group_idx, (group_name, session_ids) in enumerate(groups_to_display):
-        valid_sids = [sid for sid in session_ids if sid in sessions_data]
+        # デフォルトではfailedセッションを除外、show_failed=Trueの場合のみ含める
+        if show_failed:
+            valid_sids = [sid for sid in session_ids if sid in sessions_data]
+        else:
+            valid_sids = [sid for sid in session_ids if sid in sessions_data and sid not in failed_sessions]
 
         session_stats_list = []
 
@@ -441,7 +458,21 @@ def analyze_directory(
 
             for s in session_stats_list:
                 tree_prefix = "  └─ "
-                sid_display = tree_prefix + s["id"]
+                sid = s["id"]
+
+                # failedセッションは赤く表示（ANSIカラーコードあり/なしで表示用とパディング用を分ける）
+                # show_failedがTrueの場合のみfailedセッションが表示されるが、
+                # 表示される場合は常に赤くする
+                if sid in failed_sessions:
+                    sid_colored = f"\033[91m{sid}\033[0m"
+                    sid_for_padding = sid  # パディング計算用（ANSIコードなし）
+                else:
+                    sid_colored = sid
+                    sid_for_padding = sid
+
+                # パディングを手動で計算（ANSIコード分の長さを除外）
+                padding_needed = 50 - len(tree_prefix) - len(sid_for_padding)
+                sid_display = tree_prefix + sid_colored + " " * padding_needed
 
                 # 平均値と標準偏差（または範囲）に基づいて5段階で色分け
                 # データが少ない場合は範囲ベース、多い場合は標準偏差ベース
@@ -460,11 +491,11 @@ def analyze_directory(
 
                 if detail_level >= 2:
                     print(
-                        f"{sid_display:<50} | {duration_display} | {calls_display} | {new_display} | {cache_display} | {out_display} | {'-':^6}"
+                        f"{sid_display} | {duration_display} | {calls_display} | {new_display} | {cache_display} | {out_display} | {'-':^6}"
                     )
                 else:
                     print(
-                        f"{sid_display:<50} | {duration_display} | {calls_display} | {new_display} | {cache_display} | {out_display}"
+                        f"{sid_display} | {duration_display} | {calls_display} | {new_display} | {cache_display} | {out_display}"
                     )
 
                 # Level 2以上: ターン行を表示
@@ -535,6 +566,12 @@ if __name__ == "__main__":
         default=None,
         help="Path to sessions_config.json (default: <target_dir>/sessions_config.json)",
     )
+    parser.add_argument(
+        "-F",
+        "--show-failed",
+        action="store_true",
+        help="Show failed sessions (highlighted in red, hidden by default)",
+    )
 
     args = parser.parse_args()
     ignore_groups = parse_ignore_groups(args.ignore_group)
@@ -576,5 +613,6 @@ if __name__ == "__main__":
         outlier_percent,
         outlier_direction,
         args.clamp_negative_duration,
+        args.show_failed,
         args.config,
     )

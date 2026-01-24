@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -15,7 +15,7 @@ jsdoc_detailed_no_cache                            |    43.0s |   5    |   124,1
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache -d 1`
 
 ### jsdoc_inline_no_cache (5セッション)
 
@@ -51,7 +51,7 @@ jsdoc_detailed_no_cache                            |    43.0s |   5    |   124,1
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A jsdoc_inline_no_cache,jsdoc_simple_no_cache,jsdoc_detailed_no_cache`
 
 ### jsdoc_inline_no_cache
 

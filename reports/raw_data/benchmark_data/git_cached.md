@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_short_with_use_skill,manual_detailed,manual_detailed_with_use_skill,inline -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_short_with_use_skill,manual_detailed,manual_detailed_with_use_skill,inline -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -19,7 +19,7 @@ inline                                             |    68.2s |   5    |    10,9
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_short_with_use_skill,manual_detailed,manual_detailed_with_use_skill,inline -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_short_with_use_skill,manual_detailed,manual_detailed_with_use_skill,inline -d 1`
 
 ### git_a (5セッション) - ネスト形式
 
@@ -95,7 +95,7 @@ inline                                             |    68.2s |   5    |    10,9
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_detailed,inline`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a,git_commit_flow,manual_short,manual_detailed,inline`
 
 ### git_a（ネスト形式）
 

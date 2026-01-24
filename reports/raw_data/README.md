@@ -43,10 +43,9 @@ python3 count_tokens.py <ログディレクトリ> -c <設定ファイル>
 ```
 
 例:
-
 ```bash
 # 基本スキル（キャッシュあり）のセッション詳細
-python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> \
+python3 count_tokens.py ~/.claude/projects/<project名> \
   -c ./sessions_config.json \
   -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct \
   -d 1
@@ -65,10 +64,9 @@ python3 show_skill_history.py <ログディレクトリ> -c <設定ファイル>
 ```
 
 例:
-
 ```bash
 # 基本スキル（キャッシュあり）のツール呼び出し履歴
-python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> \
+python3 show_skill_history.py ~/.claude/projects/<project名> \
   -c ./sessions_config.json \
   -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct
 ```
@@ -92,11 +90,11 @@ python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリの
 
 ### グループの分類
 
-| 検証       | キャッシュあり                                                                                                             | キャッシュなし |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 基本スキル | expanded_in_skills, inline_skills, nested_skill_incorrect, nested_skill_correct                                            | 同名\_no_cache |
-| JSDoc      | jsdoc_inline, jsdoc_simple, jsdoc_detailed                                                                                 | 同名\_no_cache |
-| Git        | git_a, git_commit_flow, manual_short, manual_short_with_use_skill, manual_detailed, manual_detailed_with_use_skill, inline | 同名\_no_cache |
+| 検証 | キャッシュあり | キャッシュなし |
+|------|---------------|----------------|
+| 基本スキル | expanded_in_skills, inline_skills, nested_skill_incorrect, nested_skill_correct | 同名_no_cache |
+| JSDoc | jsdoc_inline, jsdoc_simple, jsdoc_detailed | 同名_no_cache |
+| Git | git_a, git_commit_flow, manual_short, manual_short_with_use_skill, manual_detailed, manual_detailed_with_use_skill, inline | 同名_no_cache |
 
 ---
 

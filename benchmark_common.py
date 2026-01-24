@@ -12,15 +12,25 @@ from pathlib import Path
 from typing import Any
 
 
-# JSONLディレクトリ
-JSONL_DIR = os.path.expanduser("~/.claude/projects/<実際のディレクトリのパス>/")
+def get_jsonl_dir() -> str:
+    """
+    カレントワーキングディレクトリからJSONLディレクトリパスを構築する。
+
+    例: /Users/<ユーザー名>/claude_test
+        → ~/.claude/projects/<project>/
+    """
+    cwd = os.getcwd()
+    # '/', '.', '_' を全て '-' に置換してプロジェクトIDを作成
+    project_id = cwd.replace("/", "-").replace(".", "-").replace("_", "-")
+    return os.path.expanduser(f"~/.claude/projects/{project_id}/")
 
 
 def get_jsonl_files() -> set:
     """JSONLディレクトリ内のファイル一覧を取得"""
-    if not os.path.exists(JSONL_DIR):
+    jsonl_dir = get_jsonl_dir()
+    if not os.path.exists(jsonl_dir):
         return set()
-    return set(Path(JSONL_DIR).glob("*.jsonl"))
+    return set(Path(jsonl_dir).glob("*.jsonl"))
 
 
 def find_new_jsonl(before_files: set, after_files: set) -> tuple[str | None, list[str]]:
@@ -72,6 +82,8 @@ def merge_results(
     output_data: dict[str, Any],
     output_file: str,
     all_patterns: list[str],
+    hash_prefix: str | None = None,
+    group_prefix: str | None = None,
 ) -> None:
     """
     既存ファイルと結果を合成して保存
@@ -80,7 +92,71 @@ def merge_results(
         output_data: 新しい結果データ
         output_file: 出力ファイルパス
         all_patterns: 全パターンのリスト
+        hash_prefix: sessions_config.json に保存するhashのプレフィックス（例: "2_"）。
+            None の場合は環境変数 SESSIONS_HASH_PREFIX を参照し、未設定なら無効（""）。
+        group_prefix: sessions_config.json に保存するグループ名（キー）のプレフィックス（例: "2_"）。
+            None の場合は環境変数 SESSIONS_GROUP_PREFIX を参照し、未設定なら無効（""）。
     """
+    # hashのプレフィックス付与（この実行で新規に得たhashのみが対象）
+    if hash_prefix is None:
+        hash_prefix = os.environ.get("SESSIONS_HASH_PREFIX", "")
+
+    if hash_prefix:
+
+        def _prefix(h: str) -> str:
+            return h if h.startswith(hash_prefix) else f"{hash_prefix}{h}"
+
+        # 成功hash
+        for pattern in all_patterns:
+            new_list = output_data.get(pattern, [])
+            output_data[pattern] = [_prefix(h) for h in new_list]
+
+        # failed hash
+        failed = output_data.get("failed")
+        if isinstance(failed, dict):
+            for pattern in all_patterns:
+                new_list = failed.get(pattern, [])
+                failed[pattern] = [_prefix(h) for h in new_list]
+            output_data["failed"] = failed
+
+        # related hash
+        related = output_data.get("related")
+        if isinstance(related, dict):
+            prefixed_related: dict[str, Any] = {}
+            for k, v in related.items():
+                pk = _prefix(str(k))
+                if isinstance(v, list):
+                    prefixed_related[pk] = [_prefix(str(x)) for x in v]
+                else:
+                    prefixed_related[pk] = v
+            output_data["related"] = prefixed_related
+
+    # グループ名（キー）のプレフィックス付与
+    if group_prefix is None:
+        group_prefix = os.environ.get("SESSIONS_GROUP_PREFIX", "")
+
+    patterns_to_merge = all_patterns
+    if group_prefix:
+        patterns_to_merge = []
+
+        # results: pattern key を prefix付きへ移動（元キーは削除して既存を汚さない）
+        for pattern in all_patterns:
+            pref = f"{group_prefix}{pattern}"
+            patterns_to_merge.append(pref)
+            output_data[pref] = output_data.get(pattern, [])
+            if pattern in output_data:
+                del output_data[pattern]
+
+        # failed: 同様にキー移動
+        failed = output_data.get("failed")
+        if isinstance(failed, dict):
+            for pattern in all_patterns:
+                pref = f"{group_prefix}{pattern}"
+                failed[pref] = failed.get(pattern, [])
+                if pattern in failed:
+                    del failed[pattern]
+            output_data["failed"] = failed
+
     # 既存ファイルを読み込んで合成
     if os.path.exists(output_file):
         try:
@@ -89,7 +165,7 @@ def merge_results(
             print(f"\n既存の {output_file} と合成します")
 
             # パターンごとのhashリストを合成（重複を避ける）
-            for pattern in all_patterns:
+            for pattern in patterns_to_merge:
                 existing_list = existing_data.get(pattern, [])
                 new_list = output_data.get(pattern, [])
                 merged = existing_list + [h for h in new_list if h not in existing_list]
@@ -97,7 +173,7 @@ def merge_results(
 
             # failedを合成
             existing_failed = existing_data.get("failed", {})
-            for pattern in all_patterns:
+            for pattern in patterns_to_merge:
                 existing_list = existing_failed.get(pattern, [])
                 new_list = output_data["failed"].get(pattern, [])
                 merged = existing_list + [h for h in new_list if h not in existing_list]
@@ -148,7 +224,7 @@ def print_summary(
 
     total_failed = sum(len(h) for h in failed_hashes.values())
     if total_failed:
-        print(f"\n失敗したセッション:")
+        print("\n失敗したセッション:")
         for pattern, hashes in failed_hashes.items():
             if hashes:
                 print(f"  {pattern}: {len(hashes)}件")
@@ -171,5 +247,6 @@ def print_summary(
             else:
                 print(f"  [{order}] {pattern}")
 
-    total_success = sum(len(h) for h in results.values())
+    # 成功数 = 総実行回数 - 失敗数
+    total_success = total_runs - total_failed
     print(f"\n合計: {total_success}/{total_runs} 成功")

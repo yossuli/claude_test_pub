@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -16,7 +16,7 @@ inline_skills                                      |    18.1s |   19   |     4,2
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct -d 1`
 
 ### nested_skill_incorrect (4セッション)
 
@@ -89,21 +89,21 @@ inline_skills                                      |    18.1s |   19   |     4,2
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills,inline_skills,nested_skill_incorrect,nested_skill_correct`
 
 ### nested_skill_incorrect
 
 #### Session 1: b0e25f23-cdf7-4034-ab70-7619c0e9c501
 
-| #   | TOOL  | TARGET                                  |
-| --- | ----- | --------------------------------------- |
-| 1   | Skill | a                                       |
-| 2   | Skill | b                                       |
-| 3   | Read  | ~/claude_test/test                      |
-| 4   | Read  | ~/claude_test/test                      |
+| #   | TOOL  | TARGET                                   |
+| --- | ----- | ---------------------------------------- |
+| 1   | Skill | a                                        |
+| 2   | Skill | b                                        |
+| 3   | Read  | ~/claude_test/test                       |
+| 4   | Read  | ~/claude_test/test                       |
 | 5   | Bash  | cat /Users/<ユーザー名>/claude_test/tes |
-| 6   | Bash  | date '+%Y-%m-%d %H:%M:%S'               |
-| 7   | Write | ~/claude_test/test                      |
+| 6   | Bash  | date '+%Y-%m-%d %H:%M:%S'                |
+| 7   | Write | ~/claude_test/test                       |
 
 #### Session 2: 925ab47f-2de0-4da3-a060-0668257fe14c
 
@@ -256,7 +256,7 @@ inline_skills                                      |    18.1s |   19   |     4,2
 
 ## 4. ターン詳細（-d 2）
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A <グループ名> -d 2`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A <グループ名> -d 2`
 
 ### 4.1 典型パターン
 

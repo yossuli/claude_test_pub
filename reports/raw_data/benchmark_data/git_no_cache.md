@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache,manual_short_no_cache,manual_short_with_use_skill_no_cache,manual_detailed_no_cache,manual_detailed_with_use_skill_no_cache,inline_no_cache -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache,manual_short_no_cache,manual_short_with_use_skill_no_cache,manual_detailed_no_cache,manual_detailed_with_use_skill_no_cache,inline_no_cache -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -19,7 +19,7 @@ inline_no_cache                                    |    50.9s |   7    |   158,1
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache,manual_short_no_cache,manual_short_with_use_skill_no_cache,manual_detailed_no_cache,manual_detailed_with_use_skill_no_cache,inline_no_cache -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache,manual_short_no_cache,manual_short_with_use_skill_no_cache,manual_detailed_no_cache,manual_detailed_with_use_skill_no_cache,inline_no_cache -d 1`
 
 ### manual_short_with_use_skill_no_cache (2セッション)
 
@@ -99,7 +99,7 @@ inline_no_cache                                    |    50.9s |   7    |   158,1
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A git_a_no_cache,git_commit_flow_no_cache`
 
 ### git_a_no_cache（ネスト形式）
 

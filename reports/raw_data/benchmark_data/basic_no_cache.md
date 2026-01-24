@@ -2,7 +2,7 @@
 
 ## 1. トークン集計サマリー
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache -d 0`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache -d 0`
 
 ```
 GROUP                                              | TIME     | CALLS  | IN(New)   | CACHE      | OUT
@@ -16,7 +16,7 @@ inline_skills_no_cache                             |    21.3s |   13   |    51,5
 
 ## 2. セッション詳細
 
-**コマンド**: `python3 count_tokens.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache -d 1`
+**コマンド**: `python3 count_tokens.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache -d 1`
 
 ### nested_skill_incorrect_no_cache (10セッション)
 
@@ -87,7 +87,7 @@ inline_skills_no_cache                             |    21.3s |   13   |    51,5
 
 ## 3. ツール呼び出し履歴
 
-**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<実際のディレクトリのパス> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache`
+**コマンド**: `python3 show_skill_history.py ~/.claude/projects/<project名> -c ./sessions_config.json -A expanded_in_skills_no_cache,inline_skills_no_cache,nested_skill_incorrect_no_cache,nested_skill_correct_no_cache`
 
 ### 典型パターン
 
